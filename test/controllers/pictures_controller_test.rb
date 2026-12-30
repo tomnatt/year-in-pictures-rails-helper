@@ -33,13 +33,34 @@ class PicturesControllerTest < ActionDispatch::IntegrationTest
         image:       @picture.image,
         image_title: @picture.image_title,
         alt:         @picture.alt,
-        month:       @picture.month,
+        month:       12,
         user_id:     @picture.user.id,
         year:        @picture.year
       } }
     end
 
     assert_redirected_to picture_url(Picture.last)
+  end
+
+  test 'should reject a duplicate submission' do
+    attributes = @picture.attributes.except('id', 'created_at', 'updated_at')
+
+    assert_no_difference('Picture.count') do
+      post pictures_url, params: { picture: attributes }
+    end
+
+    assert_response :success
+    assert_dom '#error_explanation li', text: 'Month already has a picture for this photographer and year'
+  end
+
+  test 'should report a month conflict when updating via JSON' do
+    picture = pictures(:user_one_picture_to_delete)
+
+    patch picture_url(picture, format: :json), params: { picture: { user_id: @user.id, month: @picture.month } }
+
+    assert_response :unprocessable_content
+    assert_equal ['already has a picture for this photographer and year'], response.parsed_body['month']
+    assert_equal 2, picture.reload.month
   end
 
   test 'should show picture' do
