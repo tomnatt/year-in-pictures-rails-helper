@@ -16,6 +16,7 @@ class Picture < ApplicationRecord
 
   validates :month, numericality: { only_integer: true, greater_than_or_equal_to: 1, less_than_or_equal_to: 12 }
   validates :year, numericality: { only_integer: true }
+  validates :month, uniqueness: { scope: [:user_id, :year] }
 
   after_initialize :default_values
   before_validation :populate_image_file

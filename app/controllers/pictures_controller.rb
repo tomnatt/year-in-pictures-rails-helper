@@ -47,7 +47,7 @@ class PicturesController < ApplicationController
 
     @picture = Picture.new(picture_params)
     respond_to do |format|
-      if @picture.save
+      if save_picture
         format.html { redirect_to @picture, notice: I18n.t('pictures.create_success') }
         format.json { render :show, status: :created, location: @picture }
       else
@@ -63,8 +63,9 @@ class PicturesController < ApplicationController
   def update
     redirect_to root_url and return unless check_ownership?(picture_params[:user_id])
 
+    @picture.assign_attributes(picture_params)
     respond_to do |format|
-      if @picture.update(picture_params)
+      if save_picture
         format.html { redirect_to @picture, notice: I18n.t('pictures.update_success') }
         format.json { render :show, status: :ok, location: @picture }
       else
@@ -85,6 +86,16 @@ class PicturesController < ApplicationController
   end
 
   private
+
+  def save_picture
+    @picture.save
+  rescue ActiveRecord::RecordNotUnique
+    # Another request may have saved the same month after validation.
+    @picture.validate
+    raise unless @picture.errors.of_kind?(:month, :taken)
+
+    false
+  end
 
   # Use callbacks to share common setup or constraints between actions.
   def set_picture

@@ -16,9 +16,9 @@ user_one_picture_to_delete:
   caption: my caption
   description: my description
   alt: my alt 1
-  month: 1
+  month: 2
   year: 2017
-  image: 01-testone.jpg
+  image: 02-testone.jpg
 
 user_one_picture_to_delete_2:
   user: user_one
@@ -26,9 +26,9 @@ user_one_picture_to_delete_2:
   caption: my caption
   description: my description
   alt: my alt 1
-  month: 1
+  month: 3
   year: 2017
-  image: 01-testone.jpg
+  image: 03-testone.jpg
 
 user_two_picture_cant_delete:
   user: user_two
@@ -36,9 +36,9 @@ user_two_picture_cant_delete:
   caption: my caption
   description: my description
   alt: my alt
-  month: 1
+  month: 2
   year: 2017
-  image: 01-testtwo.jpg
+  image: 02-testtwo.jpg
 
 
 tom_january:

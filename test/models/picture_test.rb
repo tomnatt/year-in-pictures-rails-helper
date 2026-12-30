@@ -6,6 +6,38 @@ class PictureTest < ActiveSupport::TestCase
     @placeholder_picture = Picture.placeholder('TestOne')
   end
 
+  test 'only one picture per photographer, month and year' do
+    duplicate = pictures(:dan_january).dup
+
+    refute duplicate.valid?
+    assert duplicate.errors.of_kind?(:month, :taken)
+    assert pictures(:dan_january).valid?
+  end
+
+  test 'another month, year or photographer can use the same picture details' do
+    picture = pictures(:dan_january)
+
+    assert picture.dup.update(month: 12)
+    assert picture.dup.update(year: 2016)
+    assert picture.dup.update(user: users(:normal_user))
+  end
+
+  test 'a picture cannot move into an occupied month' do
+    picture = pictures(:vtu1_february)
+
+    refute picture.update(month: 1)
+    assert picture.errors.of_kind?(:month, :taken)
+    assert_equal 2, picture.reload.month
+  end
+
+  test 'the database also rejects duplicates when validations are bypassed' do
+    duplicate = pictures(:dan_january).dup
+
+    assert_raises(ActiveRecord::RecordNotUnique) do
+      Picture.transaction(requires_new: true) { duplicate.save!(validate: false) }
+    end
+  end
+
   test 'correct image filename' do
     expected_filename = "#{get_month(@placeholder_picture.month)}-testone.png"
     assert_equal expected_filename, @placeholder_picture.image, 'Incorrectly generated image filename'
